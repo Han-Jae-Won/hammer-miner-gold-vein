@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- hammer-miner-gold-vein v6: dynamic rock-breaking FX, chain cracks, bonus nuggets, depth rock traits (2026-12-31) -->
+<!-- hammer-miner-gold-vein v7: miner celebration action on rock break (2026-12-31) -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>망치 광부의 금맥 찾기</title>
 <meta name="description" content="돌이와 함께 반짝이는 약한 자리를 깨고 금맥까지 내려가는 광산 게임">
@@ -447,6 +447,93 @@ body{height:100vh;height:100dvh;overflow:hidden}
 @keyframes nuggetBob{from{transform:translateY(3px) rotate(-5deg) scale(.96)}to{transform:translateY(-7px) rotate(6deg) scale(1.07)}}
 @media(max-width:640px){#chainTag{right:28px;top:34px;font-size:11px;padding:5px 9px}#bonusNugget{width:54px;height:54px;margin:-27px;font-size:32px}}
 @media(prefers-reduced-motion:reduce){#chainTag.ready,#bonusNugget{animation:none!important}}
+
+/* ===== v7: 바위 깨면 광부 환호 액션 ===== */
+#miner{transform-origin:50% 100%}
+#miner .leftArm{transform-box:fill-box;transform-origin:88% 8%;transition:transform .16s ease}
+#miner .helmet{transform-box:fill-box;transform-origin:50% 88%}
+#miner .cheerFace{opacity:0;transition:opacity .12s}
+#miner.celebrating{animation:minerCelebrate 1.28s cubic-bezier(.28,.7,.3,1) both;z-index:12}
+#miner.celebrating.grand{animation:minerCelebrateGrand 1.62s cubic-bezier(.28,.7,.3,1) both}
+#miner.celebrating .hammerArm{animation:hammerCheer 1.28s ease-in-out both}
+#miner.celebrating.grand .hammerArm{animation-duration:1.62s}
+#miner.celebrating .leftArm{animation:leftCheer 1.28s ease-in-out both}
+#miner.celebrating.grand .leftArm{animation-duration:1.62s}
+#miner.celebrating .helmet{animation:helmetTip 1.28s ease-in-out both}
+#miner.celebrating.grand .helmet{animation-duration:1.62s}
+#miner.celebrating .cheerFace{opacity:1}
+#miner.celebrating .normalFace{opacity:0}
+@keyframes minerCelebrate{
+ 0%{transform:translateY(0) rotate(0) scale(1,1)}
+ 12%{transform:translateY(10px) rotate(-2deg) scale(1.05,.9)}
+ 30%{transform:translateY(-62px) rotate(-7deg) scale(.98,1.05)}
+ 44%{transform:translateY(-74px) rotate(5deg) scale(1.03,1.02)}
+ 58%{transform:translateY(0) rotate(2deg) scale(1.08,.88)}
+ 70%{transform:translateY(-38px) rotate(-5deg) scale(1,1.03)}
+ 82%{transform:translateY(0) rotate(-1deg) scale(1.05,.93)}
+ 92%{transform:translate(12px,-8px) rotate(3deg) scale(1.02,1.02)}
+ 100%{transform:translateY(0) rotate(0) scale(1,1)}}
+@keyframes minerCelebrateGrand{
+ 0%{transform:translateY(0) rotate(0) scale(1,1)}
+ 10%{transform:translateY(12px) rotate(-3deg) scale(1.06,.88)}
+ 28%{transform:translateY(-78px) rotate(-10deg) scale(.97,1.06)}
+ 42%{transform:translateY(-92px) rotate(8deg) scale(1.04,1.03)}
+ 54%{transform:translateY(0) rotate(3deg) scale(1.1,.86)}
+ 66%{transform:translateY(-56px) rotate(-14deg) scale(1,1.04)}
+ 78%{transform:translateY(-64px) rotate(10deg) scale(1.03,1.02)}
+ 88%{transform:translateY(0) rotate(-2deg) scale(1.07,.9)}
+ 100%{transform:translateY(0) rotate(0) scale(1,1)}}
+@keyframes hammerCheer{
+ 0%,100%{transform:rotate(0)}
+ 14%{transform:rotate(24deg)}
+ 32%{transform:rotate(-58deg)}
+ 46%{transform:rotate(-38deg)}
+ 58%{transform:rotate(-64deg)}
+ 72%{transform:rotate(-30deg)}
+ 84%{transform:rotate(-52deg)}
+ 94%{transform:rotate(-18deg)}}
+@keyframes leftCheer{
+ 0%,100%{transform:rotate(0)}
+ 16%{transform:rotate(-18deg)}
+ 34%{transform:rotate(128deg)}
+ 48%{transform:rotate(104deg)}
+ 60%{transform:rotate(136deg)}
+ 74%{transform:rotate(108deg)}
+ 86%{transform:rotate(124deg)}}
+@keyframes helmetTip{
+ 0%,100%{transform:translateY(0) rotate(0)}
+ 30%{transform:translateY(-9px) rotate(-9deg)}
+ 46%{transform:translateY(-13px) rotate(7deg)}
+ 60%{transform:translateY(2px) rotate(-3deg)}
+ 76%{transform:translateY(-7px) rotate(5deg)}}
+.minerShadow.celebrating{animation:minerShadowCheer 1.28s ease-in-out both}
+.minerShadow.celebrating.grand{animation-duration:1.62s}
+@keyframes minerShadowCheer{
+ 0%,58%,82%,100%{transform:scaleX(1);opacity:1}
+ 12%{transform:scaleX(1.12);opacity:1}
+ 36%,46%{transform:scaleX(.55);opacity:.45}
+ 70%{transform:scaleX(.72);opacity:.6}}
+#minerCheer{position:absolute;left:52%;top:-58px;z-index:13;pointer-events:none;white-space:nowrap;
+ font-size:clamp(17px,3.4vw,24px);font-weight:1000;color:#2a1500;letter-spacing:-.02em;
+ background:linear-gradient(#fffbe6,#ffe66d);border:3px solid #b97e26;border-radius:18px;
+ padding:7px 14px 8px;box-shadow:0 10px 24px #000a,0 0 26px #ffd60a88;opacity:0;transform:scale(.4) rotate(-8deg)}
+#minerCheer:after{content:"";position:absolute;left:24px;bottom:-13px;border:7px solid transparent;
+ border-top-color:#ffe66d;border-bottom:0;filter:drop-shadow(0 3px 2px #0006)}
+#minerCheer.show{animation:minerBubble 1.28s cubic-bezier(.2,1.4,.3,1) both}
+#minerCheer.show.grand{animation-duration:1.62s;font-size:clamp(20px,4vw,29px)}
+@keyframes minerBubble{
+ 0%{opacity:0;transform:scale(.35) rotate(-10deg) translateY(12px)}
+ 16%{opacity:1;transform:scale(1.14) rotate(3deg) translateY(0)}
+ 26%{transform:scale(1) rotate(-2deg)}
+ 78%{opacity:1;transform:scale(1.04) rotate(1deg) translateY(-5px)}
+ 100%{opacity:0;transform:scale(.75) rotate(5deg) translateY(-20px)}}
+.cheerStar{position:absolute;z-index:12;pointer-events:none;color:#ffe66d;
+ text-shadow:0 0 12px var(--gold),0 3px 8px #000}
+@media(max-width:640px){#minerCheer{left:44%;top:-48px;padding:5px 10px 6px;border-width:2px}}
+@media(prefers-reduced-motion:reduce){
+ #miner.celebrating,#miner.celebrating .hammerArm,#miner.celebrating .leftArm,
+ #miner.celebrating .helmet,.minerShadow.celebrating{animation:none!important}
+ #minerCheer.show{animation:none!important;opacity:1;transform:none}}
 </style></head>
 <body><div class="wrap">
 <div id="gameFrame">
@@ -481,7 +568,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
  <div id="depthTag">🕳️ 깊이 1 · 입구 동굴</div>
  <div id="msg">반짝이는 곳을 눌러요!</div>
  <div id="combo" aria-live="polite"></div>
- <div class="minerShadow"></div>
+ <div class="minerShadow" id="minerShadow"></div>
  <div id="miner" aria-hidden="true"><svg viewBox="0 0 230 248" role="img" aria-label="광부 돌이">
   <defs>
    <linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9ae"/><stop offset=".55" stop-color="#eda76a"/><stop offset="1" stop-color="#c47b3e"/></linearGradient>
@@ -510,19 +597,30 @@ body{height:100vh;height:100dvh;overflow:hidden}
   <rect x="94" y="140" width="26" height="20" rx="3" fill="#16283f" stroke="#ffd16666" stroke-width="1.6"/>
   <path d="M68 168 q38 12 76 0 l-1 12 q-37 10 -74 0Z" fill="#3a2410"/>
   <rect x="100" y="168" width="15" height="12" rx="2" fill="none" stroke="#ffd60a" stroke-width="3"/>
-  <!-- 왼팔 -->
-  <path d="M70 108 Q44 128 46 158" stroke="url(#shirtG)" stroke-width="21" fill="none" stroke-linecap="round"/>
-  <circle cx="47" cy="164" r="11" fill="url(#skinG)"/>
+  <!-- 왼팔 (환호 때 번쩍) -->
+  <g class="leftArm">
+   <path d="M70 108 Q44 128 46 158" stroke="url(#shirtG)" stroke-width="21" fill="none" stroke-linecap="round"/>
+   <circle cx="47" cy="164" r="11" fill="url(#skinG)"/>
+   <path d="M40 158 q7 -7 15 -2" stroke="#c47b3e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  </g>
   <!-- 머리·수염 -->
   <circle cx="106" cy="66" r="35" fill="url(#skinG)"/>
   <path d="M74 66 Q72 104 92 116 Q106 124 122 114 Q140 102 138 64 Q132 92 118 96 Q104 100 92 94 Q78 86 74 66Z" fill="#5c3a1e"/>
   <path d="M84 92 Q106 106 128 90 Q122 112 106 114 Q90 112 84 92Z" fill="#6f4726"/>
   <ellipse cx="106" cy="86" rx="13" ry="6" fill="#4a2c14"/>
-  <circle cx="121" cy="64" r="4.4" fill="#241407"/><circle cx="122.6" cy="62.4" r="1.5" fill="#fff"/>
-  <path d="M112 54 q10 -5 19 0" stroke="#4a2c14" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+  <g class="normalFace"><circle cx="121" cy="64" r="4.4" fill="#241407"/><circle cx="122.6" cy="62.4" r="1.5" fill="#fff"/>
+  <path d="M112 54 q10 -5 19 0" stroke="#4a2c14" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>
+  <g class="cheerFace">
+   <path d="M112 65 q9 -10 18 0" stroke="#241407" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <path d="M111 52 q10 -7 20 -1" stroke="#4a2c14" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+   <ellipse cx="111" cy="99" rx="10" ry="8" fill="#7c2d12"/>
+   <ellipse cx="111" cy="103" rx="6" ry="3.6" fill="#ff8fab"/>
+   <path d="M103 94 q8 4 16 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  </g>
   <path d="M132 70 q8 5 2 11" stroke="#c47b3e" stroke-width="4" fill="none" stroke-linecap="round"/>
   <circle cx="128" cy="80" r="6" fill="#e8896a55"/>
-  <!-- 헬멧 + 램프 -->
+  <!-- 헬멧 + 램프 (환호 때 들썩) -->
+  <g class="helmet">
   <path d="M66 58 Q70 18 106 16 Q142 18 146 58Z" fill="url(#helmG)"/>
   <path d="M78 52 Q82 26 102 21" stroke="#fff8d6" stroke-width="6" fill="none" stroke-linecap="round" opacity=".75"/>
   <rect x="58" y="54" width="96" height="11" rx="5.5" fill="#e8890c"/>
@@ -530,6 +628,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
   <circle class="lampDot" cx="140" cy="40" r="17" fill="#ffd60a44"/>
   <circle cx="140" cy="40" r="10.5" fill="url(#lampG)" stroke="#7a4d06" stroke-width="3"/>
   <circle cx="136.5" cy="36.5" r="3.2" fill="#fff"/>
+  </g>
   <!-- 망치 든 오른팔 (휘두르기) -->
   <g class="hammerArm">
    <path d="M142 108 Q172 92 186 62" stroke="url(#shirtG)" stroke-width="21" fill="none" stroke-linecap="round"/>
@@ -544,7 +643,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
   </g>
   <!-- 림라이트 -->
   <path d="M146 104 L142 172 M140 166 L148 224" stroke="#ffd16688" stroke-width="3" fill="none" stroke-linecap="round"/>
- </svg></div>
+ </svg><div id="minerCheer" aria-hidden="true">해냈다! 🎉</div></div>
  <div class="rockShadow"></div>
  <div id="rock" data-crack="0">
   <div class="facets"></div>
@@ -580,7 +679,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
    <div>🔥 <b>콤보 · 피버</b><br>연속으로 맞히면 콤보·피버가 쌓여요. 완벽 타격으로 <b>연쇄 균열</b>을 모으면 다음 타격이 크게 터져요!</div>
    <div>🪙💎 <b>특수 자리 · 스킬</b><br>황금·수정·🧨다이너마이트·❤️회복 자리를 노리세요. 가끔 튀는 <b>보너스 금덩이</b>도 놓치지 마세요!</div>
    <div>🔨 <b>주의</b><br>빗나가면 망치 내구도가 줄어요. 0이 되면 게임 오버!</div>
-   <div>🏆 <b>목표</b><br>깊이 10의 거대한 바위를 깨면 승리! 마지막엔 각성해 링이 빨라져요.</div>
+   <div>🏆 <b>목표</b><br>바위를 깨면 돌이가 망치를 번쩍 들고 환호해요! 깊이 10의 거대한 바위를 깨면 승리!</div>
   </div>
   <div class="diffRow" role="group" aria-label="난이도">
    <button class="ghost" data-diff="easy">🌱 쉬움</button>
@@ -643,6 +742,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
 <li><b>보너스:</b> 5콤보 금 +3, 10콤보 보석 +1, 15콤보 금 +10·보석 +1! 점선 원이 아주 가까울 때 치면 ‘전설의 한 방’으로 피해가 더 커요.</li>
 <li><b>연쇄 균열·보너스:</b> 완벽·전설·다이너마이트 타격으로 연쇄 균열 ◆를 3개 모으면 다음 명중이 +2 피해로 크게 터집니다. 가끔 나타나는 보너스 금덩이는 사라지기 전에 눌러 금·보석·피버를 받으세요(빗나감 아님).</li>
 <li><b>바위 성질:</b> 깊이마다 바위 성질이 달라 깨면 금·보석·피버·점수·회복 중 하나를 더 줍니다. 위쪽 깊이 표시에 적혀 있어요.</li>
+<li><b>광부 환호:</b> 바위를 깨면 돌이가 두 팔을 번쩍 들고 점프하며 “해냈다!”라고 외쳐요. 마지막 바위를 깨면 더 크게 환호합니다.</li>
 <li><b>각성:</b> 깊이 10의 바위가 거의 깨지면 각성해 타이밍 링이 빨라집니다.</li>
 <li><b>피버·스킬:</b> 피버가 가득 차면 8초간 피해 +1·점수 2배! 금·보석으로 강타(Q)·집중(W)·보호막(E)·수리(R)를 쓸 수 있어요.</li>
 <li><b>승패:</b> 금맥을 찾으면 승리, 망치 내구도가 0이 되면 게임 오버입니다. 깊어질수록 바위가 단단하고 약한 자리가 빨리 움직입니다.</li></ul>
@@ -773,6 +873,13 @@ function breakSound(){
  chime([1046,1318,1568,2093,2637],.09,.12);               // 금 반짝임
 }
 function goldSound(gem){chime(gem?[1568,2093,2637,3520]:[1318,1760,2217],.08,.11);}
+function cheerSound(final=false){
+ tone(740,.34,'sine',.1,1568,.05,.8);                       // 야호 휘슬
+ [659,784,988,1319].forEach((f,i)=>tone(f,.3,'triangle',.12,0,.14+i*.11,.75));
+ if(final)[784,988,1175,1568,2093].forEach((f,i)=>tone(f,.42,'triangle',.13,0,.62+i*.12,.8));
+ thump(.34,.74);thump(.26,1.04);                            // 착지 쿵쿵
+ noiseBurst(.16,.07,5200,'highpass',.3);                    // 환호 반짝이
+}
 function fanfare(){
  const chords=[[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]];
  chords.forEach((ch,i)=>{const dl=i*.24;
@@ -993,6 +1100,43 @@ function minerReact(power=1,celebrate=false){
   {transform:'translate(0,0) rotate(0deg)'}
  ],{duration:celebrate?720:340,easing:'ease-out'});
 }
+let cheerTimer=null,cheerDustTimers=[];
+function minerCelebrate(final=false){
+ const m=$('miner'),bubble=$('minerCheer'),shadow=$('minerShadow');
+ const phrases=final?['금맥이다!! 👑']:['해냈다! 🎉','좋았어! ⛏️','금이다! 🪙','깼다! 💪','야호! ✨'];
+ bubble.textContent=phrases[Math.floor(Math.random()*phrases.length)];
+ clearTimeout(cheerTimer);cheerDustTimers.forEach(clearTimeout);cheerDustTimers=[];
+ [m,bubble,shadow].forEach(e=>{e.classList.remove('celebrating','show','grand');void e.offsetWidth;});
+ m.classList.add('celebrating');shadow.classList.add('celebrating');bubble.classList.add('show');
+ if(final){m.classList.add('grand');shadow.classList.add('grand');bubble.classList.add('grand');}
+ cheerSound(final);buzz(final?[45,40,45,40,120]:[35,35,70]);
+ // 광부 둘레로 별·금가루 팡팡
+ const r=m.getBoundingClientRect(),s=$('stage').getBoundingClientRect();
+ const cx=r.left-s.left+r.width*.52,cy=r.top-s.top+r.height*.3;
+ sparks(cx,cy,final?26:16,['✦','⭐','✨','🪙']);
+ if(!reducedMotion()){
+  for(let i=0;i<(final?14:9);i++){
+   const e=document.createElement('div');e.className='cheerStar';
+   e.textContent=['✦','⭐','✨'][i%3];
+   e.style.left=cx+'px';e.style.top=cy+'px';e.style.fontSize=(16+Math.random()*18)+'px';
+   $('stage').appendChild(e);
+   const ang=-Math.PI*(.08+Math.random()*.84),dist=70+Math.random()*110;
+   e.animate([
+    {transform:'translate(-50%,-50%) scale(.4) rotate(0deg)',opacity:1},
+    {transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px),calc(-50% + ${Math.sin(ang)*dist-36}px)) scale(1.35) rotate(${Math.random()*260-130}deg)`,opacity:1,offset:.55},
+    {transform:`translate(calc(-50% + ${Math.cos(ang)*dist*1.15}px),calc(-50% + ${Math.sin(ang)*dist+54}px)) scale(.9) rotate(${Math.random()*420-210}deg)`,opacity:0}
+   ],{duration:900+Math.random()*420,delay:i*36,easing:'cubic-bezier(.15,.6,.4,1)',fill:'backwards'}).onfinish=()=>e.remove();
+  }
+  // 착지할 때마다 발밑 먼지
+  const feetY=r.bottom-s.top-4;
+  [740,1040].forEach((ms,i)=>cheerDustTimers.push(setTimeout(()=>dustPuffs(cx,feetY,final?8:5,final?1.15:.85),ms)));
+  if(final)cheerDustTimers.push(setTimeout(()=>{dustPuffs(cx,feetY,9,1.25);sparks(cx,cy-30,18,['👑','⭐','✨','🪙']);},1380));
+ }
+ cheerTimer=setTimeout(()=>{
+  m.classList.remove('celebrating','grand');shadow.classList.remove('celebrating','grand');
+  bubble.classList.remove('show','grand');
+ },final?1660:1320);
+}
 function impactFX(x,y,power=1,opts={}){
  impactRays(x,y,opts.legendary?16:opts.perfect?13:9,power,true);
  dustPuffs(x,y,opts.legendary?10:7,power);
@@ -1183,6 +1327,7 @@ function start(){
  stats={hits:0,perfects:0,legendary:0,misses:0,maxCombo:0};achieved=new Set();bossAwakened=false;musicStep=0;
  startAt=performance.now();pausedTotal=0;
  $('intro').hidden=true;$('result').hidden=true;$('pauseOverlay').hidden=true;
+ $('miner').classList.remove('celebrating','grand');$('minerShadow').classList.remove('celebrating','grand');$('minerCheer').classList.remove('show','grand');
  $('startBtn').textContent='▶ 새 게임 시작';
  audio();bg(true);newRock();clickSound();
  speak('광산으로 내려갑니다. 반짝이는 약한 자리를 눌러 바위를 깨세요.');
@@ -1306,7 +1451,7 @@ function breakRock(){
  if(traitMsg)setTimeout(()=>toast(traitMsg),520);
  breakSound();setTimeout(()=>goldSound(gem),300);
  shake(true);flash();buzz([55,45,120]);
- breakShards();minerReact(1.4,true);
+ breakShards();minerCelebrate(depth>=10);
  const cart=document.querySelector('.cart');
  if(cart&&!reducedMotion())cart.animate([
   {transform:'translateY(0) rotate(0deg)'},{transform:'translateY(-13px) rotate(-5deg)',offset:.4},
@@ -1320,7 +1465,7 @@ function breakRock(){
  pop(weak.x,weak.y-16,`🪙+${g}${gem?' 💎+1':''}`,'#fff3b0');
  statPop('statLoot');statPop('statScore');
  render();
- if(depth>=10){breakTimer=setTimeout(()=>gameOver(true),750);return;}
+ if(depth>=10){breakTimer=setTimeout(()=>gameOver(true),1500);return;}
  depth++;
  if(depth===5)achieve('depth5','깊이 5 돌파! 절반 왔어요');
  if(depth===10)achieve('depth10','마지막 바위 앞 도착!');
@@ -1328,7 +1473,7 @@ function breakRock(){
  else $('msg').textContent='바위를 깼어요! 더 깊이 내려가요 ⬇️';
  setTimeout(descendSound,420);
  speak(`바위를 깼어요. 금 ${g}개를 찾았어요. 더 깊이 내려갑니다.`);
- breakTimer=setTimeout(newRock,760);render();
+ breakTimer=setTimeout(newRock,1100);render();
 }
 function gameOver(win){
  playing=false;busy=false;hideBonusNugget();bg(false);
