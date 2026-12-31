@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- hammer-miner-gold-vein v4: one-screen + intro + fever/skills/special weak spots (2026-12-31) -->
+<!-- hammer-miner-gold-vein v5: +dynamite/heart spots, combo rewards, boss awakening, BGM, richer FX (2026-12-31) -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>망치 광부의 금맥 찾기</title>
 <meta name="description" content="돌이와 함께 반짝이는 약한 자리를 깨고 금맥까지 내려가는 광산 게임">
@@ -380,6 +380,36 @@ body{height:100vh;height:100dvh;overflow:hidden}
  .howGrid{grid-template-columns:repeat(3,1fr)}
  .howGrid div{font-size:11px;padding:6px 8px}
 }
+
+/* ===== v5: 신규 자리 · 보스 각성 · 피버 불씨 · 광부 상태 ===== */
+#weak.dynamite{border-color:#ffb59e;background:radial-gradient(circle,#fff4e0 0%,#ff7b33 46%,#c2410c66 78%,transparent);box-shadow:0 0 44px #ff5a00,0 0 104px #c2410caa;animation-duration:.34s}
+#weak.dynamite:after{content:"🧨";font-size:32px}
+#weak.heart{border-color:#ffc2d1;background:radial-gradient(circle,#fff0f3 0%,#ff8fab99 46%,#e5388855 78%,transparent);box-shadow:0 0 40px #ff5d8f,0 0 96px #e53888aa}
+#weak.heart:after{content:"❤️";font-size:30px}
+#rock{filter:hue-rotate(var(--rockHue,0deg)) saturate(var(--rockSat,1))}
+#rock.awakened{animation:bossPulse .7s ease-in-out infinite alternate}
+@keyframes bossPulse{from{box-shadow:inset -34px -42px 62px #000c,inset 18px 22px 40px #ffffff33,0 26px 40px #000c,0 0 54px #ff5a0099}
+ to{box-shadow:inset -34px -42px 62px #000c,inset 18px 22px 40px #ffffff33,0 26px 40px #000c,0 0 118px #ffd60add}}
+#feverEmbers{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .4s;border-radius:inherit;
+ box-shadow:inset 0 0 74px 14px #ff5a0066,inset 0 -46px 70px #ff850055;
+ background:radial-gradient(60% 34% at 50% 108%,#ff850066,transparent 70%)}
+#stage.fever #feverEmbers{opacity:1;animation:emberPulse .55s ease-in-out infinite alternate}
+@keyframes emberPulse{to{box-shadow:inset 0 0 104px 24px #ff5a0099,inset 0 -64px 92px #ffb70377}}
+#miner.shielded:after{content:"";position:absolute;inset:-7% -9%;border-radius:50%;pointer-events:none;
+ border:3px solid #a5f3fc99;background:radial-gradient(circle,transparent 56%,#38e1ff2e 82%,transparent);
+ box-shadow:0 0 34px #38e1ff88,inset 0 0 34px #38e1ff44;animation:shieldPulse 1.5s ease-in-out infinite alternate}
+@keyframes shieldPulse{to{transform:scale(1.045);opacity:.75}}
+#miner.powered .hammerArm{filter:drop-shadow(0 0 13px #ffd60a) drop-shadow(0 0 30px #ff8500)}
+#miner.feverAura{filter:drop-shadow(0 18px 18px #000c) drop-shadow(0 0 38px #ff8500cc)}
+#combo.show{transform:translateX(-50%) scale(1)}
+#stage.descend{animation:descend .72s ease}
+@keyframes descend{0%{transform:translateY(-14px) scale(1.035);filter:brightness(1.35) blur(1.5px)}100%{transform:none;filter:none}}
+.skillBar button.armed{animation:armedPulse .8s ease-in-out infinite alternate}
+@keyframes armedPulse{to{box-shadow:0 0 22px #ffd60aaa,0 4px 0 #7a4d06}}
+.feverRow.near #feverFill{animation:feverNear .5s ease-in-out infinite alternate}
+@keyframes feverNear{to{filter:brightness(1.55)}}
+@media(prefers-reduced-motion:reduce){#rock.awakened,#stage.fever #feverEmbers,#miner.shielded:after,.skillBar button.armed{animation:none!important}
+ #stage.descend{animation:none}}
 </style></head>
 <body><div class="wrap">
 <div id="gameFrame">
@@ -501,7 +531,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
  <div class="fog f1"></div>
  <div class="timber l"></div><div class="timber r"></div><div class="timberTop"></div>
  <div class="fg l"></div><div class="fg r"></div>
- <div class="vignette"></div><div class="flash" id="flash"></div><div class="grain"></div>
+ <div class="vignette"></div><div id="feverEmbers"></div><div class="flash" id="flash"></div><div class="grain"></div>
 <div class="overlay" id="intro">
  <div class="card">
   <div class="bigIcon">⛏️🪙</div>
@@ -509,11 +539,11 @@ body{height:100vh;height:100dvh;overflow:hidden}
   <p class="story">할아버지의 망치를 물려받은 광부 <b>돌이</b>가 되어, 바위를 깨며 깊이 10의 금맥까지 내려가 마을을 구하세요!</p>
   <div class="howGrid">
    <div>✦ <b>약한 자리 치기</b><br>바위에서 반짝이는 곳을 누르세요. 스페이스바도 됩니다.</div>
-   <div>◎ <b>타이밍</b><br>점선 원이 약한 자리에 닿을 때 치면 <b>완벽!</b> 피해가 커요.</div>
-   <div>🔥 <b>콤보 · 피버</b><br>연속으로 맞히면 콤보와 피버가 쌓여 더 크게 깨져요.</div>
-   <div>🪙💎 <b>특수 자리 · 스킬</b><br>황금·수정 자리를 노리고, 모은 금으로 강타·집중·수리를 쓰세요.</div>
+   <div>◎ <b>타이밍</b><br>점선 원이 약한 자리에 닿을 때 치면 <b>완벽!</b>, 아주 가까우면 <b>전설의 한 방!</b></div>
+   <div>🔥 <b>콤보 · 피버</b><br>연속으로 맞히면 콤보·피버가 쌓이고, 5·10 콤보마다 보너스 금·보석을 받아요.</div>
+   <div>🪙💎 <b>특수 자리 · 스킬</b><br>황금·수정·🧨다이너마이트·❤️회복 자리를 노리고, 모은 금으로 스킬을 쓰세요.</div>
    <div>🔨 <b>주의</b><br>빗나가면 망치 내구도가 줄어요. 0이 되면 게임 오버!</div>
-   <div>🏆 <b>목표</b><br>깊이 10의 거대한 바위를 깨면 금맥 발견, 승리예요.</div>
+   <div>🏆 <b>목표</b><br>깊이 10의 거대한 바위를 깨면 승리! 마지막엔 각성해 링이 빨라져요.</div>
   </div>
   <div class="diffRow" role="group" aria-label="난이도">
    <button class="ghost" data-diff="easy">🌱 쉬움</button>
@@ -572,7 +602,9 @@ body{height:100vh;height:100dvh;overflow:hidden}
 <li><b>조작:</b> 바위에서 반짝이는 약한 자리(✦)를 누르거나 클릭하세요. 스페이스바도 됩니다.</li>
 <li><b>타이밍:</b> 점선 원이 약한 자리에 가까울 때 맞히면 ‘완벽!’ 판정으로 더 큰 피해를 줍니다.</li>
 <li><b>콤보:</b> 연속 성공하면 피해와 점수가 커집니다. 놓치면 콤보가 끊기고 망치 내구도가 1 줄어요.</li>
-<li><b>특수 자리:</b> 🪙황금 자리는 금을, 💎수정 자리는 보석을 주고, ◆단단한 자리는 작지만 점수가 커요.</li>
+<li><b>특수 자리:</b> 🪙황금 자리는 금을, 💎수정 자리는 보석을, 🧨다이너마이트 자리는 큰 피해를, ❤️회복 자리는 망치 내구도를 주고, ◆단단한 자리는 작지만 점수가 커요.</li>
+<li><b>보너스:</b> 5콤보 금 +3, 10콤보 보석 +1, 15콤보 금 +10·보석 +1! 점선 원이 아주 가까울 때 치면 ‘전설의 한 방’으로 피해가 더 커요.</li>
+<li><b>각성:</b> 깊이 10의 바위가 거의 깨지면 각성해 타이밍 링이 빨라집니다.</li>
 <li><b>피버·스킬:</b> 피버가 가득 차면 8초간 피해 +1·점수 2배! 금·보석으로 강타(Q)·집중(W)·보호막(E)·수리(R)를 쓸 수 있어요.</li>
 <li><b>승패:</b> 금맥을 찾으면 승리, 망치 내구도가 0이 되면 게임 오버입니다. 깊어질수록 바위가 단단하고 약한 자리가 빨리 움직입니다.</li></ul>
 <button onclick="help.close()">닫기</button></dialog>
@@ -581,7 +613,7 @@ body{height:100vh;height:100dvh;overflow:hidden}
 const $=id=>document.getElementById(id);
 let depth,score,gold,gems,lives,combo,hp,maxHp,playing=false,sound=true,voice=false,weak={x:0,y:0},ringR=90,last=0,busy=false,breakTimer=null;
 let weakType='normal',fever=0,feverUntil=0,shield=false,focusUntil=0,powerNext=0,paused=false;
-let stats={hits:0,perfects:0,misses:0,maxCombo:0},startAt=0,pausedTotal=0,pauseAt=0,achieved=new Set();
+let stats={hits:0,perfects:0,legendary:0,misses:0,maxCombo:0},startAt=0,pausedTotal=0,pauseAt=0,achieved=new Set(),bossAwakened=false;
 const DIFFS={easy:{name:'쉬움',lives:4,ring:.72,radius:1.18,score:.8},
  normal:{name:'보통',lives:3,ring:1,radius:1,score:1},
  hard:{name:'어려움',lives:2,ring:1.32,radius:.84,score:1.5}};
@@ -594,22 +626,23 @@ function achieve(key,t){if(achieved.has(key))return;achieved.add(key);toast('�
 
 /* ============ 깊이별 동굴 분위기 ============ */
 const DEPTHS=[
- {name:'입구 동굴', top:'#43300f',mid:'#2a1a08',bot:'#160d04',accent:'#ffb703',crystal:'#ffd166',cL:'🔶',cR:'✨'},
- {name:'횃불 통로', top:'#3d2812',mid:'#241407',bot:'#120a04',accent:'#ff9e00',crystal:'#ffb703',cL:'🟠',cR:'🔶'},
- {name:'수정 굴',   top:'#2c2140',mid:'#1a1230',bot:'#0c0718',accent:'#b388ff',crystal:'#c39bff',cL:'🔮',cR:'💜'},
- {name:'물방울 굴', top:'#12303a',mid:'#0a1e28',bot:'#04101a',accent:'#38e1ff',crystal:'#7ee8fa',cL:'💧',cR:'🔷'},
- {name:'붉은 암반', top:'#40200f',mid:'#281207',bot:'#150802',accent:'#ff7b33',crystal:'#ffab7a',cL:'🟧',cR:'🔥'},
- {name:'에메랄드층',top:'#0f3524',mid:'#082216',bot:'#03120a',accent:'#2ee6a8',crystal:'#6ff5c8',cL:'💚',cR:'🟢'},
- {name:'깊은 어둠', top:'#1c1c34',mid:'#10101f',bot:'#05050d',accent:'#7a8cff',crystal:'#a5b4ff',cL:'🔵',cR:'✨'},
- {name:'용암 틈',   top:'#3d1206',mid:'#240a03',bot:'#120401',accent:'#ff5a1f',crystal:'#ffb703',cL:'🌋',cR:'🔥'},
- {name:'보석 광맥', top:'#33204a',mid:'#1e1132',bot:'#0d0618',accent:'#ff6fd8',crystal:'#ffa8ec',cL:'💎',cR:'💜'},
- {name:'황금 금맥', top:'#4a3208',mid:'#2e1e04',bot:'#180f02',accent:'#ffd60a',crystal:'#ffe66d',cL:'🪙',cR:'💎'}
+ {name:'입구 동굴', top:'#43300f',mid:'#2a1a08',bot:'#160d04',accent:'#ffb703',crystal:'#ffd166',cL:'🔶',cR:'✨',hue:0,sat:1},
+ {name:'횃불 통로', top:'#3d2812',mid:'#241407',bot:'#120a04',accent:'#ff9e00',crystal:'#ffb703',cL:'🟠',cR:'🔶',hue:-8,sat:1.05},
+ {name:'수정 굴',   top:'#2c2140',mid:'#1a1230',bot:'#0c0718',accent:'#b388ff',crystal:'#c39bff',cL:'🔮',cR:'💜',hue:52,sat:.92},
+ {name:'물방울 굴', top:'#12303a',mid:'#0a1e28',bot:'#04101a',accent:'#38e1ff',crystal:'#7ee8fa',cL:'💧',cR:'🔷',hue:96,sat:.85},
+ {name:'붉은 암반', top:'#40200f',mid:'#281207',bot:'#150802',accent:'#ff7b33',crystal:'#ffab7a',cL:'🟧',cR:'🔥',hue:-24,sat:1.12},
+ {name:'에메랄드층',top:'#0f3524',mid:'#082216',bot:'#03120a',accent:'#2ee6a8',crystal:'#6ff5c8',cL:'💚',cR:'🟢',hue:74,sat:.95},
+ {name:'깊은 어둠', top:'#1c1c34',mid:'#10101f',bot:'#05050d',accent:'#7a8cff',crystal:'#a5b4ff',cL:'🔵',cR:'✨',hue:128,sat:.8},
+ {name:'용암 틈',   top:'#3d1206',mid:'#240a03',bot:'#120401',accent:'#ff5a1f',crystal:'#ffb703',cL:'🌋',cR:'🔥',hue:-34,sat:1.2},
+ {name:'보석 광맥', top:'#33204a',mid:'#1e1132',bot:'#0d0618',accent:'#ff6fd8',crystal:'#ffa8ec',cL:'💎',cR:'💜',hue:64,sat:1},
+ {name:'황금 금맥', top:'#4a3208',mid:'#2e1e04',bot:'#180f02',accent:'#ffd60a',crystal:'#ffe66d',cL:'🪙',cR:'💎',hue:-14,sat:1.28}
 ];
 function applyDepth(){
  const d=DEPTHS[Math.min(10,Math.max(1,depth))-1],s=$('stage').style;
  s.setProperty('--caveTop',d.top);s.setProperty('--caveMid',d.mid);s.setProperty('--caveBot',d.bot);
  s.setProperty('--accent',d.accent);s.setProperty('--crystal',d.crystal);
  $('crystalL').textContent=d.cL;$('crystalR').textContent=d.cR;
+ s.setProperty('--rockHue',(d.hue||0)+'deg');s.setProperty('--rockSat',d.sat||1);
  $('depthTag').textContent=`🕳️ 깊이 ${depth} · ${d.name}`;
  $('rock').classList.toggle('golden',depth>=8);
 }
@@ -660,14 +693,27 @@ function noiseBurst(d=.16,v=.28,freq=900,type='lowpass',delay=0,q=.8,slideTo=0){
 function thump(v=.5,delay=0){tone(128,.26,'sine',v,38,delay,.25);tone(64,.34,'sine',v*.7,30,delay,.2);}
 function clang(base,delay=0){[1,2.76,5.4].forEach((m,i)=>tone(base*m,.16-i*.035,'triangle',.075/(i+1),0,delay,.8));}
 function chime(notes,step=.085,v=.14){notes.forEach((f,i)=>{tone(f,.5,'sine',v,0,i*step,.9);tone(f*2,.28,'sine',v*.32,0,i*step,.9);});}
-function hitSound(perfect){
- noiseBurst(.15,.34,1500,'bandpass',0,1.1,320);          // 망치 타격 노이즈
+function hitSound(perfect,type='normal',legendary=false){
+ const vary=.94+Math.random()*.12;                        // 매 타격 미세한 음높이 변화
+ noiseBurst(.15,.34,1500*vary,'bandpass',0,1.1,320);      // 망치 타격 노이즈
  noiseBurst(.09,.2,4200,'highpass');                      // 돌가루 튀는 소리
  thump(perfect?.62:.48);                                  // 저음 쿵
- clang(perfect?1560:1180+Math.min(combo,8)*45);           // 쇳소리(콤보↑ 음↑)
- if(perfect)chime([1318,1760,2349,3136],.07,.13);         // 완벽 차임
- else if(combo>=3)tone(660+combo*60,.18,'triangle',.1,0,0,.7);
+ const base=type==='crystal'?2093:type==='heart'?1568:type==='golden'?1760:perfect?1560:1180+Math.min(combo,8)*45;
+ clang(base*vary);                                        // 자리별·콤보별 쇳소리
+ if(legendary){chime([1568,2093,2637,3520,4699],.06,.14);thump(.7,.03);}
+ else if(perfect)chime([1318,1760,2349,3136],.07,.13);   // 완벽 차임
+ else if(combo>=3){const scale=[523,587,659,784,880,1047,1175,1319];
+  tone(scale[Math.min(combo-3,7)],.2,'triangle',.11,0,0,.7);} // 콤보 음계 상승
+ if(type==='dynamite')boomSound();
+ if(type==='heart')chime([1047,1319,1568],.09,.11);
 }
+function boomSound(){noiseBurst(.7,.6,300,'lowpass',0,.7,55);noiseBurst(.32,.34,1200,'bandpass',.01,1,240);
+ thump(.85);thump(.6,.13);
+ for(let i=0;i<6;i++)noiseBurst(.05,.12,800+Math.random()*2400,'bandpass',.1+Math.random()*.4,3);}
+function descendSound(){noiseBurst(.62,.16,900,'bandpass',0,1.4,180);
+ [659,523,392].forEach((f,i)=>tone(f,.3,'triangle',.08,f*.9,i*.13,.9));}
+function roarSound(){tone(98,.85,'sawtooth',.2,49,0,.7);tone(147,.8,'sawtooth',.12,73,.05,.7);
+ noiseBurst(.8,.3,380,'lowpass',0,.8,80);thump(.75,.05);}
 function missSound(){
  noiseBurst(.28,.2,2600,'bandpass',0,2.2,500);            // 긁히는 소리
  tone(196,.3,'sawtooth',.1,82);thump(.25,.02);
@@ -692,6 +738,7 @@ function loseSound(){[392,330,262,196].forEach((f,i)=>tone(f,.42,'triangle',.14,
 function clickSound(){tone(740,.07,'triangle',.09,520);noiseBurst(.04,.05,3000,'highpass');}
 /* 동굴 앰비언스: 낮은 드론 + 바람 노이즈 + 물방울 */
 function bg(on){
+ if(on&&sound&&audio())startMusic();
  if(on&&sound&&audio()&&!amb){
   amb={nodes:[]};
   const g=actx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,actx.currentTime+1.6);
@@ -715,12 +762,43 @@ function bg(on){
    dropTimer=setTimeout(drop,1400+Math.random()*3400);};
   dropTimer=setTimeout(drop,700);
  }
+ if(!on||!sound)stopMusic();
  if((!on||!sound)&&amb){
   const a=amb;amb=null;clearTimeout(dropTimer);
   try{a.gain.gain.linearRampToValueAtTime(0,actx.currentTime+.5);
    setTimeout(()=>a.nodes.forEach(n=>{try{n.stop()}catch(e){}}),650);}catch(e){}
  }
 }
+/* 광산 배경음악: 잔잔한 펜타토닉 플럭 + 베이스, 깊이·피버에 따라 빨라짐 */
+let musicTimer=null,musicStep=0,feverBeatTimer=null;
+function startMusic(){
+ if(musicTimer||!sound||!audio())return;
+ const scale=[220,261.63,293.66,329.63,392,440,523.25,659.25];
+ const pattern=[0,-1,2,-1,4,-1,3,2, 0,-1,2,-1,5,4,3,-1, 1,-1,3,-1,4,-1,6,5, 4,3,2,-1,1,-1,-1,-1];
+ const roots=[55,43.65,65.41,49]; // Am F C G
+ const tick=()=>{
+  musicTimer=null;
+  if(!sound||!playing||paused)return;
+  const feverOn=performance.now()<feverUntil,step=musicStep++;
+  if(step%8===0){const r=roots[(step/8|0)%4];tone(r,1.9,'sine',.11,0,0,.5);tone(r*2,1.4,'triangle',.035,0,0,.6);}
+  const n=pattern[step%32];
+  if(n>=0){const f=scale[n]*(depth>=7?1.122:1);
+   tone(f,.55,'triangle',feverOn?.075:.052,0,0,.95);tone(f*2,.3,'sine',.016,0,0,.95);}
+  if(feverOn&&step%2===0)noiseBurst(.035,.045,7000,'highpass'); // 피버 하이햇
+  if(step%16===12)noiseBurst(.05,.03,2400,'bandpass',0,3);      // 곡괭이 틱
+  musicTimer=setTimeout(tick,feverOn?300:Math.max(380,520-depth*13));
+ };
+ tick();
+}
+function stopMusic(){clearTimeout(musicTimer);musicTimer=null;}
+function feverBeat(){
+ clearTimeout(feverBeatTimer);
+ if(!sound||performance.now()>=feverUntil)return;
+ if(paused){feverBeatTimer=setTimeout(feverBeat,300);return;}
+ thump(.34);noiseBurst(.04,.06,6500,'highpass',.21);
+ feverBeatTimer=setTimeout(feverBeat,428); // 약 140BPM
+}
+function buzz(p){try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p);}catch(e){}}
 function speak(t){if(voice&&sound&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;speechSynthesis.speak(u);}}
 
 /* ============ 연출: 파편·반짝임·흔들림 ============ */
@@ -793,13 +871,18 @@ function placeWeak(){
  weak.x=r.left-s.left+r.width*(.25+Math.random()*.5);
  weak.y=r.top-s.top+r.height*(.25+Math.random()*.5);
  const roll=Math.random();
- weakType=depth>=3&&roll<.11?'crystal':roll<(depth<3?.12:.23)?'golden':depth>=4&&roll<.38?'hard':'normal';
+ weakType=depth>=5&&roll<.05?'dynamite'
+  :depth>=2&&lives<5&&roll<.09?'heart'
+  :depth>=3&&roll<.18?'crystal'
+  :roll<(depth<3?.12:.29)?'golden'
+  :depth>=4&&roll<.42?'hard':'normal';
  const w=$('weak');w.className=weakType==='normal'?'':weakType;
  const tag=$('weakTag');
- tag.textContent=weakType==='golden'?'🪙 황금 자리!':weakType==='crystal'?'💎 수정 자리!':weakType==='hard'?'◆ 단단한 자리!':'';
+ tag.textContent={golden:'🪙 황금 자리!',crystal:'💎 수정 자리!',hard:'◆ 단단한 자리!',dynamite:'🧨 다이너마이트!',heart:'❤️ 회복 자리!'}[weakType]||'';
  tag.style.display=tag.textContent?'block':'none';
  tag.style.left=weak.x+'px';tag.style.top=weak.y+'px';
  ringR=95;w.style.left=weak.x+'px';w.style.top=weak.y+'px';
+ try{w.animate([{scale:.35,opacity:.4},{scale:1,opacity:1}],{duration:220,easing:'cubic-bezier(.2,1.6,.4,1)'});}catch(e){}
 }
 
 /* ============ HUD: 현재 목표 · 깊이 진행 · 내구도 ============ */
@@ -807,14 +890,14 @@ function updateHud(){
  const pips=$('depthPips');
  if(pips&&!pips.children.length)for(let i=0;i<10;i++)pips.appendChild(document.createElement('i'));
  if(pips)[...pips.children].forEach((el,i)=>{el.className=i<depth-1?'done':i===depth-1?'now':'';});
- const df=$('durFill');if(df)df.style.width=Math.min(100,Math.max(0,lives/3*100))+'%';
+ const df=$('durFill');if(df)df.style.width=Math.min(100,Math.max(0,lives/5*100))+'%';
  $('stage').style.setProperty('--zoom',(1+depth*0.014).toFixed(3));
  const obj=$('objective');if(!obj)return;
  obj.textContent=paused?'⏸️ 일시정지 중 — 계속하기를 눌러 이어서 파세요':!playing?(lives<=0?'망치가 부서졌어요 — 새 게임으로 다시 도전하세요!'
    :(depth>=10&&hp<=0?'금맥을 찾았어요! 마을을 구했습니다 🎉'
    :'반짝이는 약한 자리를 깨고 깊이 10의 금맥까지 내려가세요!'))
   :busy?'바위를 깼어요! 더 깊이 내려가는 중… ⬇️'
-  :depth>=10?`마지막 바위! 단단함 ${Math.max(0,hp)} — 깨면 금맥을 찾아요!`
+  :depth>=10?(bossAwakened?`⚠️ 각성한 마지막 바위! 단단함 ${Math.max(0,hp)} — 링이 빨라요!`:`마지막 바위! 단단함 ${Math.max(0,hp)} — 깨면 금맥을 찾아요!`)
   :`깊이 ${depth} 바위 깨기 (단단함 ${Math.max(0,hp)}/${maxHp}) — 금맥까지 ${10-depth}층 남았어요`;
 }
 function render(){
@@ -833,6 +916,12 @@ function render(){
  $('feverText').textContent=feverOn?'🔥 발동 중!':Math.round(Math.min(100,fever))+'%';
  $('feverRow').classList.toggle('on',feverOn);
  $('stage').classList.toggle('fever',feverOn);
+ $('feverRow').classList.toggle('near',!feverOn&&fever>=70);
+ $('rock').classList.toggle('awakened',depth>=10&&hp>0&&maxHp&&hp/maxHp<=.33);
+ const mn=$('miner');
+ mn.classList.toggle('shielded',shield);
+ mn.classList.toggle('powered',powerNext>0);
+ mn.classList.toggle('feverAura',feverOn);
  const can=playing&&!busy&&!paused;
  $('skillPower').disabled=!can||gold<10||powerNext>0;
  $('skillPower').classList.toggle('armed',powerNext>0);
@@ -842,7 +931,8 @@ function render(){
  $('skillShield').classList.toggle('armed',shield);
  $('skillRepair').disabled=!can||gold<20||lives>=5;
  const c=$('combo');
- if(combo>=2){c.textContent=`🔥 ${combo} 콤보!`;
+ if(combo>=2){c.textContent=`${combo>=10?'🌋':combo>=7?'🔥🔥':'🔥'} ${combo} 콤보!`;
+  c.style.transform=`translateX(-50%) scale(${(1+Math.min(combo,14)*.022).toFixed(2)})`;
   c.className='show'+(combo>=7?' blaze':combo>=4?' hot':'');}
  else{c.className='';c.textContent='';}
  applyDepth();updateHud();
@@ -850,6 +940,7 @@ function render(){
 function comboPop(){const c=$('combo');c.classList.remove('popCombo');void c.offsetWidth;if(combo>=2)c.classList.add('popCombo');}
 function newRock(){
  busy=false;$('rock').classList.remove('broken');
+ if(depth>1){const st=$('stage');st.classList.remove('descend');void st.offsetWidth;st.classList.add('descend');}
  maxHp=hp=3+depth*2;placeWeak();render();
  $('msg').textContent=depth===10?'거대한 바위! 금맥이 바로 뒤에 있어요!':`깊이 ${depth} — 반짝이는 곳을 눌러요!`;
  sparks(weak.x,weak.y,6);
@@ -858,7 +949,7 @@ function start(){
  clearTimeout(breakTimer);busy=false;paused=false;
  depth=1;score=0;gold=20;gems=0;lives=diff().lives;combo=0;playing=true;
  weakType='normal';fever=0;feverUntil=0;shield=false;focusUntil=0;powerNext=0;
- stats={hits:0,perfects:0,misses:0,maxCombo:0};achieved=new Set();
+ stats={hits:0,perfects:0,legendary:0,misses:0,maxCombo:0};achieved=new Set();bossAwakened=false;musicStep=0;
  startAt=performance.now();pausedTotal=0;
  $('intro').hidden=true;$('result').hidden=true;$('pauseOverlay').hidden=true;
  $('startBtn').textContent='▶ 새 게임 시작';
@@ -870,7 +961,7 @@ function gainFever(n){
  fever=Math.min(100,fever+n);
  if(fever>=100){feverUntil=performance.now()+8000;
   $('msg').textContent='🔥 피버 타임! 8초간 피해 +1 · 점수 2배!';
-  fanfare();flash();achieve('fever','피버 타임 발동!');}
+  fanfare();flash();feverBeat();buzz([40,40,40,40,90]);achieve('fever','피버 타임 발동!');}
 }
 function hit(x,y){
  audio(); // 첫 사용자 입력에서 오디오 시작(자동재생 정책)
@@ -878,33 +969,54 @@ function hit(x,y){
  if(busy)return;
  swing();
  const d=Math.hypot(x-weak.x,y-weak.y);
- const radius=(weakType==='hard'?44:58)*diff().radius;
+ const radius=(weakType==='hard'?44:weakType==='dynamite'?52:58)*diff().radius;
  if(d<=radius){
   combo++;stats.hits++;stats.maxCombo=Math.max(stats.maxCombo,combo);
   const perfect=ringR<48;if(perfect)stats.perfects++;
+  const legendary=ringR<36;if(legendary)stats.legendary++;
   const feverOn=performance.now()<feverUntil;
-  const dmg=(perfect?2:1)+(combo>=4?1:0)+(feverOn?1:0)+powerNext;
+  const dmg=(perfect?2:1)+(legendary?1:0)+(weakType==='dynamite'?2:0)+(combo>=4?1:0)+(feverOn?1:0)+powerNext;
   powerNext=0;
   hp-=dmg;
-  let gained=(100*combo+(perfect?150:0)+(weakType==='hard'?200:0))*(feverOn?2:1)*diff().score;
+  let gained=(100*combo+(perfect?150:0)+(legendary?250:0)+(weakType==='hard'?200:0)+(weakType==='dynamite'?250:0))*(feverOn?2:1)*diff().score;
   score+=Math.round(gained);
   gainFever((perfect?22:9)+Math.min(combo,6));
   if(weakType==='golden'){const g=5+depth;gold+=g;gainFever(18);
    pop(x,y-44,`🪙+${g}`,'#fff3b0');goldSound(false);achieve('golden','황금 자리 명중!');statPop('statLoot');}
   if(weakType==='crystal'){gems+=1;pop(x,y-44,'💎+1','#a5f3fc');goldSound(true);
    achieve('crystal','수정 자리 명중!');statPop('statLoot');}
-  if(perfect)achieve('perfect','첫 완벽 타격!');
-  if(combo===5)achieve('combo5','5 콤보 달성!');
-  if(combo===10)achieve('combo10','10 콤보 달성!');
+  if(weakType==='dynamite'){gainFever(14);pop(x,y-44,'🧨 대폭발!','#ffb59e');
+   achieve('dynamite','다이너마이트 폭발!');}
+  if(weakType==='heart'){lives=Math.min(5,lives+1);pop(x,y-44,'❤️ 내구도 +1','#ffc2d1');
+   statPop('statLives');achieve('heart','회복 자리 명중!');}
+  if(legendary)achieve('legendary','전설의 한 방!');
+  else if(perfect)achieve('perfect','첫 완벽 타격!');
+  if(combo===5){gold+=3;pop(x,y-78,'🎁 5콤보 보너스 🪙+3','#fff3b0');goldSound(false);
+   statPop('statLoot');achieve('combo5','5 콤보 달성!');}
+  if(combo===10){gems+=1;pop(x,y-78,'🎁 10콤보 보너스 💎+1','#a5f3fc');goldSound(true);
+   statPop('statLoot');achieve('combo10','10 콤보 달성!');}
+  if(combo===15){gold+=10;gems+=1;pop(x,y-78,'🎁 15콤보 🪙+10 💎+1','#fff3b0');fanfare();
+   statPop('statLoot');achieve('combo15','15 콤보 달성!');}
   const rock=$('rock');rock.classList.add('hit');setTimeout(()=>rock.classList.remove('hit'),115);
-  hitSound(perfect);shake(perfect||combo>=4);
-  debris(x,y,perfect?20:13,perfect?1.25:1);
-  sparks(x,y,perfect?13:7);
-  shockwave(x,y,perfect?'#fff3b0':'#ffe66d',perfect?190:130);
-  if(perfect)flash();
-  pop(x,y,perfect?`✨ 완벽! -${dmg}`:`쾅! ${combo}콤보`,perfect?'#fff3b0':'#ffe66d');
-  $('msg').textContent=perfect?'완벽한 한 방! 금맥이 반짝여요!'
+  hitSound(perfect,weakType,legendary);
+  shake(legendary||weakType==='dynamite'||perfect||combo>=4);
+  buzz(legendary?[35,40,80]:perfect?[25,35,55]:22);
+  debris(x,y,weakType==='dynamite'?30:perfect?20:13,weakType==='dynamite'?1.7:perfect?1.25:1,weakType==='golden');
+  sparks(x,y,legendary?18:perfect?13:7,weakType==='heart'?['❤️','✦','✧']:undefined);
+  shockwave(x,y,weakType==='dynamite'?'#ff8a5c':weakType==='heart'?'#ff8fab':perfect?'#fff3b0':'#ffe66d',
+   weakType==='dynamite'?240:legendary?220:perfect?190:130);
+  if(perfect||weakType==='dynamite')flash();
+  pop(x,y,legendary?`🌟 전설의 한 방! -${dmg}`:perfect?`✨ 완벽! -${dmg}`:`쾅! ${combo}콤보`,
+   legendary?'#ffffff':perfect?'#fff3b0':'#ffe66d');
+  $('msg').textContent=legendary?'전설의 한 방! 바위가 쩍 갈라져요!'
+    :weakType==='dynamite'?'🧨 다이너마이트가 터졌어요!'
+    :weakType==='heart'?'❤️ 망치가 새것처럼 튼튼해졌어요!'
+    :perfect?'완벽한 한 방! 금맥이 반짝여요!'
     :combo>=3?`🔥 ${combo}연속! 바위가 크게 깨져요!`:'좋아요! 계속 맞혀요!';
+  if(depth>=10&&hp>0&&hp/maxHp<=.33&&!bossAwakened){
+   bossAwakened=true;roarSound();shake(true);flash();buzz([90,50,140]);
+   $('msg').textContent='⚠️ 금맥 수호 바위 각성! 타이밍 링이 빨라져요!';
+   toast('⚠️ 각성! 마지막 바위가 빨라졌어요');speak('조심하세요. 마지막 바위가 각성했어요.');}
   statPop('statScore');comboPop();
   if(hp<=0){render();breakRock();return;}
   placeWeak();
@@ -915,7 +1027,7 @@ function hit(x,y){
    pop(x,y,'🛡️ 보호막!','#a5f3fc');$('msg').textContent='보호막이 빗나감을 막았어요!';
    achieve('shield','보호막으로 위기 탈출!');placeWeak();render();return;}
   combo=0;lives--;score=Math.max(0,score-50);fever=Math.max(0,fever-25);powerNext=0;
-  missSound();shake(false);
+  missSound();shake(false);buzz([80,40,80]);
   debris(x,y,6,.7);shockwave(x,y,'#ff9e9e',90);
   const m=$('miner');m.classList.add('hurt');setTimeout(()=>m.classList.remove('hurt'),460);
   pop(x,y,'빗나감!','#ff9e9e');$('msg').textContent='앗! 약한 자리를 놓쳤어요.';
@@ -930,7 +1042,7 @@ function breakRock(){
  const g=depth*2+Math.floor(Math.random()*4)+(performance.now()<feverUntil?depth:0),gem=Math.random()<.45?1:0;
  gold+=g;gems+=gem;score+=depth*200;
  breakSound();setTimeout(()=>goldSound(gem),300);
- shake(true);flash();
+ shake(true);flash();buzz([55,45,120]);
  debris(weak.x,weak.y,34,1.6,true);sparks(weak.x,weak.y,18);
  shockwave(weak.x,weak.y,'#ffd60a',260);
  coinShower(weak.x,weak.y,g,gem);
@@ -944,6 +1056,7 @@ function breakRock(){
  if(depth===10)achieve('depth10','마지막 바위 앞 도착!');
  if(depth%3===0&&lives<5){lives++;$('msg').textContent='망치를 고쳤어요! 내구도 +1';statPop('statLives');}
  else $('msg').textContent='바위를 깼어요! 더 깊이 내려가요 ⬇️';
+ setTimeout(descendSound,420);
  speak(`바위를 깼어요. 금 ${g}개를 찾았어요. 더 깊이 내려갑니다.`);
  breakTimer=setTimeout(newRock,760);render();
 }
@@ -968,13 +1081,13 @@ function gameOver(win){
    <div><span>명중률</span><b>${acc}%</b></div>
    <div><span>완벽 타격</span><b>${stats.perfects}회</b></div>
    <div><span>최대 콤보</span><b>${stats.maxCombo}</b></div>`;
- $('resultBest').textContent=(isBest?'🏆 최고 기록 경신! ':'')+`최고 점수 ${Math.max(prevBest,score)}점 · 난이도 ${diff().name}`;
+ $('resultBest').textContent=(isBest?'🏆 최고 기록 경신! ':'')+`최고 점수 ${Math.max(prevBest,score)}점 · 난이도 ${diff().name}`+(stats.legendary?` · 🌟 전설의 한 방 ${stats.legendary}회`:'');
  setTimeout(()=>{$('result').hidden=false;},win?1500:900);
  $('msg').textContent=win?'🎉 금맥을 찾았어요! 마을을 구했어요!':'💔 망치가 부서졌어요. 다시 도전해요!';
  $('startBtn').textContent='↻ 다시 하기';
  if(win){
   $('score').textContent=score;
-  fanfare();flash();shake(true);
+  fanfare();flash();shake(true);buzz([60,50,60,50,160]);
   const s=$('stage').getBoundingClientRect();
   for(let i=0;i<4;i++)setTimeout(()=>{
    const x=s.width*(.22+Math.random()*.56),y=s.height*(.3+Math.random()*.35);
@@ -992,7 +1105,8 @@ function loop(t){
    if(fever<=0){feverUntil=0;render();}}
   if(focusUntil&&performance.now()>=focusUntil){focusUntil=0;render();}
   const focus=performance.now()<focusUntil?.45:1;
-  ringR-=dt*(.045+depth*.008)*diff().ring*focus;if(ringR<30)ringR=95;
+  const bossBoost=bossAwakened&&depth>=10?1.45:1;
+  ringR-=dt*(.045+depth*.008)*diff().ring*focus*bossBoost;if(ringR<30)ringR=95;
   const r=$('ring');
   r.style.width=r.style.height=(ringR*2)+'px';r.style.margin=(-ringR)+'px';
   r.style.left=weak.x+'px';r.style.top=weak.y+'px';
@@ -1033,13 +1147,13 @@ addEventListener('keydown',e=>{
 function useSkill(kind){
  audio();if(!playing||busy||paused)return;
  if(kind==='power'&&gold>=10&&!powerNext){gold-=10;powerNext=3;
-  $('msg').textContent='💥 강타 준비! 다음 타격 피해 +3';clang(900);achieve('skill','스킬 첫 사용!');}
+  $('msg').textContent='💥 강타 준비! 다음 타격 피해 +3';clang(900);thump(.4,.02);buzz(35);achieve('skill','스킬 첫 사용!');}
  else if(kind==='focus'&&gold>=8&&performance.now()>=focusUntil){gold-=8;focusUntil=performance.now()+6000;
   $('msg').textContent='🎯 집중! 6초간 타이밍 링이 느려져요';chime([880,1175],.09,.1);}
  else if(kind==='shield'&&gems>=1&&!shield){gems-=1;shield=true;
-  $('msg').textContent='🛡️ 보호막 장착! 빗나감을 한 번 막아요';chime([659,988],.09,.1);}
+  $('msg').textContent='🛡️ 보호막 장착! 빗나감을 한 번 막아요';chime([659,988,1319],.09,.1);tone(440,.5,'sine',.06,660,.05,.8);}
  else if(kind==='repair'&&gold>=20&&lives<5){gold-=20;lives++;
-  $('msg').textContent='🔧 망치를 수리했어요! 내구도 +1';clang(620);statPop('statLives');}
+  $('msg').textContent='🔧 망치를 수리했어요! 내구도 +1';[620,740,880].forEach((f,i)=>clang(f,i*.11));statPop('statLives');}
  else return;
  clickSound();render();
 }
@@ -1054,7 +1168,7 @@ function setPaused(on){
  else{pausedTotal+=performance.now()-pauseAt;
   if(feverUntil)feverUntil+=performance.now()-pauseAt;
   if(focusUntil)focusUntil+=performance.now()-pauseAt;
-  audio();bg(true);}
+  audio();bg(true);if(feverUntil>performance.now())feverBeat();}
  clickSound();render();
 }
 $('pauseBtn').onclick=()=>setPaused(!paused);
@@ -1082,7 +1196,7 @@ $('soundBtn').onclick=()=>{
  $('soundBtn').setAttribute('aria-pressed',String(sound));
  if(master)master.gain.linearRampToValueAtTime(sound?.9:0,actx.currentTime+.15);
  if(sound){audio();bg(playing);clickSound();}
- else{bg(false);if('speechSynthesis' in window)speechSynthesis.cancel();}
+ else{bg(false);clearTimeout(feverBeatTimer);if('speechSynthesis' in window)speechSynthesis.cancel();}
 };
 $('voiceBtn').onclick=()=>{
  voice=!voice;
