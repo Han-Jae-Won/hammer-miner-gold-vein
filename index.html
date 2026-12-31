@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- hammer-miner-gold-vein v3: cinematic HUD + tunnel depth + SVG miner (2026-12-31) -->
+<!-- hammer-miner-gold-vein v4: one-screen + intro + fever/skills/special weak spots (2026-12-31) -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>망치 광부의 금맥 찾기</title>
 <meta name="description" content="돌이와 함께 반짝이는 약한 자리를 깨고 금맥까지 내려가는 광산 게임">
@@ -287,6 +287,99 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}dialog li{margin:9px
 @media(prefers-reduced-motion:reduce){
  .lamp,#miner,.brand .crest,.dust i,#weak:before,.godrays,.fog,#depthPips i.now{animation:none!important}
  #stage.shake,#stage.shakeBig{animation:none}}
+
+/* ===== v4: 스크롤 없는 한 화면 ===== */
+html,body{height:100%}
+body{height:100vh;height:100dvh;overflow:hidden}
+.wrap{height:100%;max-width:1080px;padding:8px}
+#gameFrame{height:100%;display:flex;flex-direction:column}
+.topHud,.objectiveBar,.bottomHud{flex:none}
+#stage{flex:1 1 auto;min-height:0;height:auto}
+.hint{display:none}
+.objectiveBar{margin:7px 0}
+.bottomHud{margin-top:7px;gap:8px}
+.controls button{min-height:44px}
+#stage.fever{filter:saturate(1.35) brightness(1.08)}
+#stage.fever .vignette{box-shadow:inset 0 0 130px 30px #ff5a0077,inset 0 0 60px #ffd60a55}
+/* 피버 게이지 */
+.feverRow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;font-weight:800}
+.feverRow .bar{flex:1;height:10px}
+#feverFill{height:100%;width:0;border-radius:99px;transition:width .2s;
+ background:repeating-linear-gradient(115deg,#ffffff40 0 10px,transparent 10px 20px),linear-gradient(90deg,#ff5a00,#ffb703,#fff3b0);
+ box-shadow:0 0 16px #ff8500}
+.feverRow.on{color:#ffe66d;text-shadow:0 0 12px #ff8500}
+/* 스킬 바 */
+.skillBar{display:flex;gap:7px;flex:1 1 100%;order:5}
+.skillBar button{flex:1;min-height:42px;padding:6px 4px;font-size:13px;line-height:1.2}
+.skillBar button small{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+.skillBar button:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
+.skillBar button.armed{outline:3px solid #ffe66d;filter:brightness(1.18)}
+/* 특수 약한 자리 */
+#weak.golden{border-color:#fff3b0;background:radial-gradient(circle,#fffbe0 0%,#ffd60a 45%,#ff8500 78%,transparent);box-shadow:0 0 46px #ffd60a,0 0 110px #ffb703}
+#weak.crystal{border-color:#a5f3fc;background:radial-gradient(circle,#ecfeff 0%,#67e8f9aa 45%,#0891b255 75%,transparent);box-shadow:0 0 40px #38e1ff,0 0 96px #0891b2aa}
+#weak.crystal:after{content:"💎";font-size:30px}
+#weak.golden:after{content:"🪙";font-size:32px}
+#weak.hard{width:50px;height:50px;margin:-25px;border-color:#ff8a7a;background:radial-gradient(circle,#fff1e0 0%,#ff7b3399 48%,#c2410c55 76%,transparent);box-shadow:0 0 34px #ff5a00,0 0 80px #c2410c99}
+#weak.hard:after{content:"◆";font-size:28px;color:#fff1e0}
+#weakTag{position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-190%);white-space:nowrap;
+ font-size:11.5px;font-weight:900;color:#2a1500;background:linear-gradient(#ffe66d,#ff9e00);
+ border-radius:99px;padding:3px 9px;box-shadow:0 4px 14px #000a;display:none}
+/* 인트로 · 결과 · 일시정지 오버레이 */
+.overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px;
+ background:radial-gradient(90% 90% at 50% 30%,#00000055,#000000b8);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.card{width:min(560px,96%);max-height:100%;overflow-y:auto;text-align:center;border-radius:20px;padding:18px 20px 16px;
+ background:linear-gradient(165deg,#2e1c0af2,#120a04f5);border:1px solid #ffd16666;
+ box-shadow:0 30px 70px #000d,inset 0 1px 0 #ffffff2e}
+.card .bigIcon{font-size:44px;filter:drop-shadow(0 0 18px #ffb703)}
+.card h2{margin:4px 0 2px;font-size:clamp(22px,5vw,30px);
+ background:linear-gradient(#fff6d8,#ffd166 58%,#e8890c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .story{margin:4px 0 12px;font-size:13.5px;line-height:1.55;opacity:.92}
+.howGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-bottom:12px}
+.howGrid div{background:#00000055;border:1px solid #ffd16633;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.5}
+.howGrid b{color:#ffe66d}
+.diffRow{display:flex;gap:7px;justify-content:center;margin:0 0 12px}
+.diffRow button{flex:1;max-width:150px}
+.diffRow button.sel{outline:3px solid #fff3b0;filter:brightness(1.15)}
+.card .startBig{font-size:18px;padding:13px 34px;border-radius:14px}
+.bestLine{margin-top:10px;font-size:12.5px;opacity:.85}
+.resultStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.resultStats div{background:#00000055;border:1px solid #ffd16633;border-radius:12px;padding:9px 4px}
+.resultStats span{font-size:11px;opacity:.8;display:block}
+.resultStats b{font-size:18px;color:#ffe66d}
+.rankBadge{font-size:52px;font-weight:1000;color:#ffd60a;text-shadow:0 0 34px #ffb703,0 4px 0 #7a3c00;line-height:1}
+/* 업적 토스트 */
+#toast{position:absolute;top:148px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:25;pointer-events:none;
+ background:linear-gradient(#3a2a16ee,#1c1208ee);border:1px solid #ffd16688;color:#ffe9b0;font-weight:800;font-size:13.5px;
+ border-radius:99px;padding:8px 16px;box-shadow:0 10px 26px #000b;opacity:0;transition:all .3s;white-space:nowrap;max-width:94%}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){
+ .wrap{padding:5px}#gameFrame{padding:6px}
+ .objectiveBar{padding:6px 9px;margin:6px 0}
+ #msg{top:46px;font-size:19px}#combo{top:82px}#toast{top:118px;font-size:12px}
+ .howGrid{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+ .howGrid div{padding:6px 8px;font-size:11px;line-height:1.38}
+ .card{padding:11px 13px 10px}.card .bigIcon{font-size:26px}.card h2{font-size:21px}
+ .card .story{font-size:12px;margin-bottom:8px}
+ .diffRow{margin-bottom:8px}.diffRow button{padding:7px 4px;font-size:13px}
+ .card .startBig{font-size:15.5px;padding:10px 22px}.bestLine{margin-top:6px;font-size:11px}
+ .skillBar button{font-size:12px;min-height:40px}
+ .hpWrap{min-width:150px;padding:6px 10px}
+ .controls button{min-height:40px;font-size:13px;padding:8px 10px}
+}
+@media(max-height:600px){
+ .brand .sub,.portrait{display:none}
+ .brand{padding:3px 10px 3px 7px}.brand .crest{font-size:21px}h1{font-size:16px}
+ .stat{padding:3px 6px}.stat b{font-size:14px}.durBar{display:none}
+ .objectiveBar{padding:4px 9px;margin:5px 0}#objective{font-size:12.5px}
+ #depthPips{display:none}
+ .bottomHud{margin-top:5px}.controls button{min-height:36px}
+ .skillBar button{min-height:34px}.skillBar button small{display:inline;margin-left:4px}
+ #msg{top:38px;font-size:18px}#combo{top:70px;font-size:20px}
+ .card .bigIcon{font-size:24px}.card .story{display:none}
+ .howGrid{grid-template-columns:repeat(3,1fr)}
+ .howGrid div{font-size:11px;padding:6px 8px}
+}
 </style></head>
 <body><div class="wrap">
 <div id="gameFrame">
@@ -301,7 +394,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}dialog li{margin:9px
   <div class="stat" id="statLives"><span>망치 내구도</span><b id="lives">🔨🔨🔨</b>
    <div class="durBar"><div id="durFill"></div></div></div>
  </div>
- <div class="headBtns"><button class="ghost" id="soundBtn" aria-pressed="true">🔊 소리</button>
+ <div class="headBtns"><button class="ghost" id="pauseBtn" aria-label="일시정지">⏸️</button><button class="ghost" id="soundBtn" aria-pressed="true">🔊 소리</button>
  <button class="ghost" id="helpBtn">❓ 도움말</button></div>
 </header>
 
@@ -404,11 +497,53 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}dialog li{margin:9px
    <path class="c3" d="M48 56 L58 72 L52 90 M34 66 L20 78 M72 50 L76 68 L88 80 M50 12 L64 24 L80 22"/>
   </svg></div>
  </div>
- <div id="ring"></div><div id="weak" role="button" aria-label="반짝이는 약한 자리"></div>
+ <div id="ring"></div><div id="weak" role="button" aria-label="반짝이는 약한 자리"></div><div id="weakTag"></div><div id="toast" aria-live="polite"></div>
  <div class="fog f1"></div>
  <div class="timber l"></div><div class="timber r"></div><div class="timberTop"></div>
  <div class="fg l"></div><div class="fg r"></div>
  <div class="vignette"></div><div class="flash" id="flash"></div><div class="grain"></div>
+<div class="overlay" id="intro">
+ <div class="card">
+  <div class="bigIcon">⛏️🪙</div>
+  <h2>망치 광부의 금맥 찾기</h2>
+  <p class="story">할아버지의 망치를 물려받은 광부 <b>돌이</b>가 되어, 바위를 깨며 깊이 10의 금맥까지 내려가 마을을 구하세요!</p>
+  <div class="howGrid">
+   <div>✦ <b>약한 자리 치기</b><br>바위에서 반짝이는 곳을 누르세요. 스페이스바도 됩니다.</div>
+   <div>◎ <b>타이밍</b><br>점선 원이 약한 자리에 닿을 때 치면 <b>완벽!</b> 피해가 커요.</div>
+   <div>🔥 <b>콤보 · 피버</b><br>연속으로 맞히면 콤보와 피버가 쌓여 더 크게 깨져요.</div>
+   <div>🪙💎 <b>특수 자리 · 스킬</b><br>황금·수정 자리를 노리고, 모은 금으로 강타·집중·수리를 쓰세요.</div>
+   <div>🔨 <b>주의</b><br>빗나가면 망치 내구도가 줄어요. 0이 되면 게임 오버!</div>
+   <div>🏆 <b>목표</b><br>깊이 10의 거대한 바위를 깨면 금맥 발견, 승리예요.</div>
+  </div>
+  <div class="diffRow" role="group" aria-label="난이도">
+   <button class="ghost" data-diff="easy">🌱 쉬움</button>
+   <button class="ghost" data-diff="normal">⛏️ 보통</button>
+   <button class="ghost" data-diff="hard">🔥 어려움</button>
+  </div>
+  <button class="startBig" id="introStart">▶ 광산으로 내려가기</button>
+  <div class="bestLine" id="bestLine"></div>
+ </div>
+</div>
+<div class="overlay" id="result" hidden>
+ <div class="card">
+  <div class="rankBadge" id="rankBadge">S</div>
+  <h2 id="resultTitle">금맥을 찾았어요!</h2>
+  <p class="story" id="resultStory"></p>
+  <div class="resultStats" id="resultStats"></div>
+  <button class="startBig" id="againBtn">↻ 다시 하기</button>
+  <div class="bestLine" id="resultBest"></div>
+ </div>
+</div>
+<div class="overlay" id="pauseOverlay" hidden>
+ <div class="card">
+  <div class="bigIcon">⏸️</div>
+  <h2>잠시 쉬는 중</h2>
+  <p class="story">돌이가 숨을 고르고 있어요.</p>
+  <button class="startBig" id="resumeBtn">▶ 계속하기</button><br><br>
+  <button class="ghost" id="pauseRestartBtn">↻ 처음부터 다시</button>
+ </div>
+</div>
+
 </div>
 
 <div class="bottomHud">
@@ -417,9 +552,16 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}dialog li{margin:9px
  <div class="hpWrap">
   <div class="hpLabel"><span>🪨 바위 단단함</span><span id="hpText"></span></div>
   <div class="bar"><div id="hp"></div></div>
+  <div class="feverRow" id="feverRow"><span>🔥 피버</span><div class="bar"><div id="feverFill"></div></div><span id="feverText">0%</span></div>
  </div>
  <div class="controls"><button id="startBtn">▶ 새 게임 시작</button>
  <button class="ghost" id="voiceBtn" aria-pressed="false">🗣️ 음성 안내 켜기</button></div>
+ <div class="skillBar">
+  <button class="ghost" id="skillPower">💥 강타<small>🪙10 · 다음 타격 +3 (Q)</small></button>
+  <button class="ghost" id="skillFocus">🎯 집중<small>🪙8 · 링 느려짐 (W)</small></button>
+  <button class="ghost" id="skillShield">🛡️ 보호막<small>💎1 · 빗나감 1회 막기 (E)</small></button>
+  <button class="ghost" id="skillRepair">🔧 수리<small>🪙20 · 내구도 +1 (R)</small></button>
+ </div>
 </div>
 </div>
 <p class="hint">연속으로 맞히면 콤보가 쌓여 바위가 더 크게 깨져요. 약한 자리를 놓치면 망치가 상해요. (스페이스바로도 칠 수 있어요)</p>
@@ -430,12 +572,25 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}dialog li{margin:9px
 <li><b>조작:</b> 바위에서 반짝이는 약한 자리(✦)를 누르거나 클릭하세요. 스페이스바도 됩니다.</li>
 <li><b>타이밍:</b> 점선 원이 약한 자리에 가까울 때 맞히면 ‘완벽!’ 판정으로 더 큰 피해를 줍니다.</li>
 <li><b>콤보:</b> 연속 성공하면 피해와 점수가 커집니다. 놓치면 콤보가 끊기고 망치 내구도가 1 줄어요.</li>
+<li><b>특수 자리:</b> 🪙황금 자리는 금을, 💎수정 자리는 보석을 주고, ◆단단한 자리는 작지만 점수가 커요.</li>
+<li><b>피버·스킬:</b> 피버가 가득 차면 8초간 피해 +1·점수 2배! 금·보석으로 강타(Q)·집중(W)·보호막(E)·수리(R)를 쓸 수 있어요.</li>
 <li><b>승패:</b> 금맥을 찾으면 승리, 망치 내구도가 0이 되면 게임 오버입니다. 깊어질수록 바위가 단단하고 약한 자리가 빨리 움직입니다.</li></ul>
 <button onclick="help.close()">닫기</button></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
 let depth,score,gold,gems,lives,combo,hp,maxHp,playing=false,sound=true,voice=false,weak={x:0,y:0},ringR=90,last=0,busy=false,breakTimer=null;
+let weakType='normal',fever=0,feverUntil=0,shield=false,focusUntil=0,powerNext=0,paused=false;
+let stats={hits:0,perfects:0,misses:0,maxCombo:0},startAt=0,pausedTotal=0,pauseAt=0,achieved=new Set();
+const DIFFS={easy:{name:'쉬움',lives:4,ring:.72,radius:1.18,score:.8},
+ normal:{name:'보통',lives:3,ring:1,radius:1,score:1},
+ hard:{name:'어려움',lives:2,ring:1.32,radius:.84,score:1.5}};
+let diffKey=localStorage.getItem('hammerDiff')||'normal';if(!DIFFS[diffKey])diffKey='normal';
+const diff=()=>DIFFS[diffKey];
+const bestScore=()=>+(localStorage.getItem('hammerBest')||0);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');
+ clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2300);}
+function achieve(key,t){if(achieved.has(key))return;achieved.add(key);toast('🏅 '+t);chime([1318,1760,2349],.08,.1);}
 
 /* ============ 깊이별 동굴 분위기 ============ */
 const DEPTHS=[
@@ -637,7 +792,14 @@ function placeWeak(){
  const r=$('rock').getBoundingClientRect(),s=$('stage').getBoundingClientRect();
  weak.x=r.left-s.left+r.width*(.25+Math.random()*.5);
  weak.y=r.top-s.top+r.height*(.25+Math.random()*.5);
- ringR=95;$('weak').style.left=weak.x+'px';$('weak').style.top=weak.y+'px';
+ const roll=Math.random();
+ weakType=depth>=3&&roll<.11?'crystal':roll<(depth<3?.12:.23)?'golden':depth>=4&&roll<.38?'hard':'normal';
+ const w=$('weak');w.className=weakType==='normal'?'':weakType;
+ const tag=$('weakTag');
+ tag.textContent=weakType==='golden'?'🪙 황금 자리!':weakType==='crystal'?'💎 수정 자리!':weakType==='hard'?'◆ 단단한 자리!':'';
+ tag.style.display=tag.textContent?'block':'none';
+ tag.style.left=weak.x+'px';tag.style.top=weak.y+'px';
+ ringR=95;w.style.left=weak.x+'px';w.style.top=weak.y+'px';
 }
 
 /* ============ HUD: 현재 목표 · 깊이 진행 · 내구도 ============ */
@@ -648,7 +810,7 @@ function updateHud(){
  const df=$('durFill');if(df)df.style.width=Math.min(100,Math.max(0,lives/3*100))+'%';
  $('stage').style.setProperty('--zoom',(1+depth*0.014).toFixed(3));
  const obj=$('objective');if(!obj)return;
- obj.textContent=!playing?(lives<=0?'망치가 부서졌어요 — 새 게임으로 다시 도전하세요!'
+ obj.textContent=paused?'⏸️ 일시정지 중 — 계속하기를 눌러 이어서 파세요':!playing?(lives<=0?'망치가 부서졌어요 — 새 게임으로 다시 도전하세요!'
    :(depth>=10&&hp<=0?'금맥을 찾았어요! 마을을 구했습니다 🎉'
    :'반짝이는 약한 자리를 깨고 깊이 10의 금맥까지 내려가세요!'))
   :busy?'바위를 깼어요! 더 깊이 내려가는 중… ⬇️'
@@ -666,6 +828,19 @@ function render(){
  $('rock').dataset.crack=crack;
  $('veins').style.opacity=(0.16+(1-ratio)*0.84).toFixed(2);
  $('sparkles').style.opacity=(0.35+(1-ratio)*0.65).toFixed(2);
+ const feverOn=performance.now()<feverUntil;
+ $('feverFill').style.width=Math.round(Math.min(100,fever))+'%';
+ $('feverText').textContent=feverOn?'🔥 발동 중!':Math.round(Math.min(100,fever))+'%';
+ $('feverRow').classList.toggle('on',feverOn);
+ $('stage').classList.toggle('fever',feverOn);
+ const can=playing&&!busy&&!paused;
+ $('skillPower').disabled=!can||gold<10||powerNext>0;
+ $('skillPower').classList.toggle('armed',powerNext>0);
+ $('skillFocus').disabled=!can||gold<8||performance.now()<focusUntil;
+ $('skillFocus').classList.toggle('armed',performance.now()<focusUntil);
+ $('skillShield').disabled=!can||gems<1||shield;
+ $('skillShield').classList.toggle('armed',shield);
+ $('skillRepair').disabled=!can||gold<20||lives>=5;
  const c=$('combo');
  if(combo>=2){c.textContent=`🔥 ${combo} 콤보!`;
   c.className='show'+(combo>=7?' blaze':combo>=4?' hot':'');}
@@ -680,22 +855,47 @@ function newRock(){
  sparks(weak.x,weak.y,6);
 }
 function start(){
- clearTimeout(breakTimer);busy=false;
- depth=1;score=0;gold=0;gems=0;lives=3;combo=0;playing=true;
+ clearTimeout(breakTimer);busy=false;paused=false;
+ depth=1;score=0;gold=20;gems=0;lives=diff().lives;combo=0;playing=true;
+ weakType='normal';fever=0;feverUntil=0;shield=false;focusUntil=0;powerNext=0;
+ stats={hits:0,perfects:0,misses:0,maxCombo:0};achieved=new Set();
+ startAt=performance.now();pausedTotal=0;
+ $('intro').hidden=true;$('result').hidden=true;$('pauseOverlay').hidden=true;
  $('startBtn').textContent='▶ 새 게임 시작';
  audio();bg(true);newRock();clickSound();
  speak('광산으로 내려갑니다. 반짝이는 약한 자리를 눌러 바위를 깨세요.');
 }
+function gainFever(n){
+ if(performance.now()<feverUntil)return;
+ fever=Math.min(100,fever+n);
+ if(fever>=100){feverUntil=performance.now()+8000;
+  $('msg').textContent='🔥 피버 타임! 8초간 피해 +1 · 점수 2배!';
+  fanfare();flash();achieve('fever','피버 타임 발동!');}
+}
 function hit(x,y){
  audio(); // 첫 사용자 입력에서 오디오 시작(자동재생 정책)
- if(!playing){start();return;}
+ if(!playing||paused)return;
  if(busy)return;
  swing();
  const d=Math.hypot(x-weak.x,y-weak.y);
- if(d<=58){
-  combo++;const perfect=ringR<48;
-  const dmg=(perfect?2:1)+(combo>=4?1:0);
-  hp-=dmg;score+=100*combo+(perfect?150:0);
+ const radius=(weakType==='hard'?44:58)*diff().radius;
+ if(d<=radius){
+  combo++;stats.hits++;stats.maxCombo=Math.max(stats.maxCombo,combo);
+  const perfect=ringR<48;if(perfect)stats.perfects++;
+  const feverOn=performance.now()<feverUntil;
+  const dmg=(perfect?2:1)+(combo>=4?1:0)+(feverOn?1:0)+powerNext;
+  powerNext=0;
+  hp-=dmg;
+  let gained=(100*combo+(perfect?150:0)+(weakType==='hard'?200:0))*(feverOn?2:1)*diff().score;
+  score+=Math.round(gained);
+  gainFever((perfect?22:9)+Math.min(combo,6));
+  if(weakType==='golden'){const g=5+depth;gold+=g;gainFever(18);
+   pop(x,y-44,`🪙+${g}`,'#fff3b0');goldSound(false);achieve('golden','황금 자리 명중!');statPop('statLoot');}
+  if(weakType==='crystal'){gems+=1;pop(x,y-44,'💎+1','#a5f3fc');goldSound(true);
+   achieve('crystal','수정 자리 명중!');statPop('statLoot');}
+  if(perfect)achieve('perfect','첫 완벽 타격!');
+  if(combo===5)achieve('combo5','5 콤보 달성!');
+  if(combo===10)achieve('combo10','10 콤보 달성!');
   const rock=$('rock');rock.classList.add('hit');setTimeout(()=>rock.classList.remove('hit'),115);
   hitSound(perfect);shake(perfect||combo>=4);
   debris(x,y,perfect?20:13,perfect?1.25:1);
@@ -709,7 +909,12 @@ function hit(x,y){
   if(hp<=0){render();breakRock();return;}
   placeWeak();
  }else{
-  combo=0;lives--;score=Math.max(0,score-50);
+  stats.misses++;
+  if(shield){shield=false;combo=Math.floor(combo/2);powerNext=0;
+   missSound();shake(false);debris(x,y,6,.7);shockwave(x,y,'#a5f3fc',110);
+   pop(x,y,'🛡️ 보호막!','#a5f3fc');$('msg').textContent='보호막이 빗나감을 막았어요!';
+   achieve('shield','보호막으로 위기 탈출!');placeWeak();render();return;}
+  combo=0;lives--;score=Math.max(0,score-50);fever=Math.max(0,fever-25);powerNext=0;
   missSound();shake(false);
   debris(x,y,6,.7);shockwave(x,y,'#ff9e9e',90);
   const m=$('miner');m.classList.add('hurt');setTimeout(()=>m.classList.remove('hurt'),460);
@@ -722,7 +927,7 @@ function hit(x,y){
 }
 function breakRock(){
  busy=true;
- const g=depth*2+Math.floor(Math.random()*4),gem=Math.random()<.45?1:0;
+ const g=depth*2+Math.floor(Math.random()*4)+(performance.now()<feverUntil?depth:0),gem=Math.random()<.45?1:0;
  gold+=g;gems+=gem;score+=depth*200;
  breakSound();setTimeout(()=>goldSound(gem),300);
  shake(true);flash();
@@ -735,17 +940,40 @@ function breakRock(){
  render();
  if(depth>=10){breakTimer=setTimeout(()=>gameOver(true),750);return;}
  depth++;
+ if(depth===5)achieve('depth5','깊이 5 돌파! 절반 왔어요');
+ if(depth===10)achieve('depth10','마지막 바위 앞 도착!');
  if(depth%3===0&&lives<5){lives++;$('msg').textContent='망치를 고쳤어요! 내구도 +1';statPop('statLives');}
  else $('msg').textContent='바위를 깼어요! 더 깊이 내려가요 ⬇️';
  speak(`바위를 깼어요. 금 ${g}개를 찾았어요. 더 깊이 내려갑니다.`);
  breakTimer=setTimeout(newRock,760);render();
 }
 function gameOver(win){
- playing=false;busy=false;bg(false);render();
+ playing=false;busy=false;bg(false);
+ if(win)score+=1000+gold*10+gems*300;
+ const secs=Math.max(1,Math.round((performance.now()-startAt-pausedTotal)/1000));
+ const acc=stats.hits+stats.misses?Math.round(stats.hits/(stats.hits+stats.misses)*100):0;
+ const rank=!win?(depth>=8?'B':depth>=5?'C':'D')
+  :score>=27000?'S':score>=22000?'A':score>=17000?'B':'C';
+ const prevBest=bestScore(),isBest=score>prevBest;
+ if(isBest)localStorage.setItem('hammerBest',score);
+ render();
+ $('rankBadge').textContent=rank;
+ $('resultTitle').textContent=win?'🎉 금맥을 찾았어요!':'💔 망치가 부서졌어요';
+ $('resultStory').textContent=win?'돌이가 금맥을 열어 마을을 구했어요. 욕심 많은 상인도 함께 일하기로 했답니다.'
+  :`깊이 ${depth}에서 멈췄어요. 금맥까지 ${Math.max(0,10-depth)}층 남았으니 다시 도전해요!`;
+ $('resultStats').innerHTML=
+  `<div><span>최종 점수</span><b>${score}</b></div>
+   <div><span>금 · 보석</span><b>🪙${gold} 💎${gems}</b></div>
+   <div><span>걸린 시간</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div>
+   <div><span>명중률</span><b>${acc}%</b></div>
+   <div><span>완벽 타격</span><b>${stats.perfects}회</b></div>
+   <div><span>최대 콤보</span><b>${stats.maxCombo}</b></div>`;
+ $('resultBest').textContent=(isBest?'🏆 최고 기록 경신! ':'')+`최고 점수 ${Math.max(prevBest,score)}점 · 난이도 ${diff().name}`;
+ setTimeout(()=>{$('result').hidden=false;},win?1500:900);
  $('msg').textContent=win?'🎉 금맥을 찾았어요! 마을을 구했어요!':'💔 망치가 부서졌어요. 다시 도전해요!';
  $('startBtn').textContent='↻ 다시 하기';
  if(win){
-  score+=1000+gold*10+gems*300;$('score').textContent=score;
+  $('score').textContent=score;
   fanfare();flash();shake(true);
   const s=$('stage').getBoundingClientRect();
   for(let i=0;i<4;i++)setTimeout(()=>{
@@ -758,8 +986,13 @@ function gameOver(win){
 }
 function loop(t){
  const dt=Math.min(50,t-(last||t));last=t;
- if(playing&&!busy){
-  ringR-=dt*(.045+depth*.008);if(ringR<30)ringR=95;
+ if(playing&&!busy&&!paused){
+  if(performance.now()<feverUntil){fever=Math.max(0,100-(feverUntil-performance.now())/80);
+   $('feverFill').style.width=Math.round(fever)+'%';
+   if(fever<=0){feverUntil=0;render();}}
+  if(focusUntil&&performance.now()>=focusUntil){focusUntil=0;render();}
+  const focus=performance.now()<focusUntil?.45:1;
+  ringR-=dt*(.045+depth*.008)*diff().ring*focus;if(ringR<30)ringR=95;
   const r=$('ring');
   r.style.width=r.style.height=(ringR*2)+'px';r.style.margin=(-ringR)+'px';
   r.style.left=weak.x+'px';r.style.top=weak.y+'px';
@@ -787,8 +1020,60 @@ $('stage').addEventListener('pointerdown',e=>{
  hit(e.clientX-s.left,e.clientY-s.top);
 });
 addEventListener('keydown',e=>{
- if(e.code==='Space'){e.preventDefault();audio();hit(weak.x,weak.y);}
+ if($('help').open)return;
+ if(e.code==='Space'){e.preventDefault();audio();
+  if(!$('intro').hidden||!$('result').hidden)start();
+  else hit(weak.x,weak.y);}
+ if(e.code==='KeyQ')useSkill('power');
+ if(e.code==='KeyW')useSkill('focus');
+ if(e.code==='KeyE')useSkill('shield');
+ if(e.code==='KeyR')useSkill('repair');
+ if(e.code==='KeyP'||e.code==='Escape')setPaused(!paused);
 });
+function useSkill(kind){
+ audio();if(!playing||busy||paused)return;
+ if(kind==='power'&&gold>=10&&!powerNext){gold-=10;powerNext=3;
+  $('msg').textContent='💥 강타 준비! 다음 타격 피해 +3';clang(900);achieve('skill','스킬 첫 사용!');}
+ else if(kind==='focus'&&gold>=8&&performance.now()>=focusUntil){gold-=8;focusUntil=performance.now()+6000;
+  $('msg').textContent='🎯 집중! 6초간 타이밍 링이 느려져요';chime([880,1175],.09,.1);}
+ else if(kind==='shield'&&gems>=1&&!shield){gems-=1;shield=true;
+  $('msg').textContent='🛡️ 보호막 장착! 빗나감을 한 번 막아요';chime([659,988],.09,.1);}
+ else if(kind==='repair'&&gold>=20&&lives<5){gold-=20;lives++;
+  $('msg').textContent='🔧 망치를 수리했어요! 내구도 +1';clang(620);statPop('statLives');}
+ else return;
+ clickSound();render();
+}
+$('skillPower').onclick=()=>useSkill('power');
+$('skillFocus').onclick=()=>useSkill('focus');
+$('skillShield').onclick=()=>useSkill('shield');
+$('skillRepair').onclick=()=>useSkill('repair');
+function setPaused(on){
+ if(!playing||busy)return;
+ paused=on;$('pauseOverlay').hidden=!on;
+ if(on){pauseAt=performance.now();bg(false);}
+ else{pausedTotal+=performance.now()-pauseAt;
+  if(feverUntil)feverUntil+=performance.now()-pauseAt;
+  if(focusUntil)focusUntil+=performance.now()-pauseAt;
+  audio();bg(true);}
+ clickSound();render();
+}
+$('pauseBtn').onclick=()=>setPaused(!paused);
+$('resumeBtn').onclick=()=>setPaused(false);
+$('pauseRestartBtn').onclick=()=>{audio();start();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)setPaused(true);});
+document.querySelectorAll('[data-diff]').forEach(b=>{
+ b.classList.toggle('sel',b.dataset.diff===diffKey);
+ b.onclick=()=>{diffKey=b.dataset.diff;localStorage.setItem('hammerDiff',diffKey);
+  document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b));
+  audio();clickSound();lives=diff().lives;render();};
+});
+$('introStart').onclick=()=>{audio();start();};
+$('againBtn').onclick=()=>{audio();start();};
+['intro','result','pauseOverlay'].forEach(id=>{
+ $(id).addEventListener('pointerdown',e=>e.stopPropagation());
+});
+$('bestLine').textContent=bestScore()?`🏆 최고 점수 ${bestScore()}점 · 난이도를 고르고 시작하세요`
+ :'난이도를 고르고 시작하세요. 처음이면 보통을 추천해요.';
 $('startBtn').onclick=()=>{audio();start();};
 $('helpBtn').onclick=()=>{audio();clickSound();$('help').showModal();};
 $('soundBtn').onclick=()=>{
@@ -818,6 +1103,6 @@ $('stage').addEventListener('pointerleave',()=>{
  const st=$('stage').style;st.setProperty('--px',0);st.setProperty('--py',0);
 });
 addEventListener('resize',()=>{if(playing&&!busy)placeWeak();});
-depth=1;score=0;gold=0;gems=0;lives=3;combo=0;maxHp=hp=5;render();
+depth=1;score=0;gold=20;gems=0;lives=diff().lives;combo=0;maxHp=hp=5;render();
 requestAnimationFrame(()=>{placeWeak();loop(performance.now());});
 </script></body></html>
