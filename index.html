@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- hammer-miner-gold-vein v8: mega miner celebration - backflip, victory dance, helmet toss, confetti (2026-12-31) -->
+<!-- hammer-miner-gold-vein v9: picture intro, timing cue, compact mobile HUD (2027-01-01) -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>망치 광부의 금맥 찾기</title>
 <meta name="description" content="돌이와 함께 반짝이는 약한 자리를 깨고 금맥까지 내려가는 광산 게임">
@@ -684,6 +684,18 @@ body{height:100vh;height:100dvh;overflow:hidden}
  #miner.celebrating .bootL,#miner.celebrating .bootR,.minerShadow.celebrating,#cheerBanner.show{animation:none!important}
  #miner.celebrating:before,#miner.celebrating:after{display:none}
  #minerCheer.show{animation:none!important;opacity:1;transform:none}}
+
+/* v9: 타이밍 신호 · 휴대폰 한 화면 다듬기 */
+#weak.now{transform:scale(1.14);border-color:#fff;box-shadow:0 0 52px #fff3b0,0 0 120px #ffd60a}
+#weakTag.now{display:block;background:linear-gradient(#fff3b0,#ffd60a);font-size:14px;padding:5px 13px}
+@media(max-width:640px){
+ .topHud{gap:6px}.brand{padding:4px 9px 4px 7px}.brand h1{font-size:16px}
+ .headBtns{gap:5px}.headBtns button{padding:7px 8px;font-size:12px}
+ .objectiveBar{padding:5px 8px}.objLabel{padding:4px 7px}
+ .bottomHud{gap:6px}.hpWrap{padding:5px 9px}.bar{height:13px}
+ .skillBar{gap:5px}.skillBar button{min-height:38px}
+ #weak{width:76px;height:76px;margin:-38px}
+}
 </style></head>
 <body><div class="wrap">
 <div id="gameFrame">
@@ -824,12 +836,10 @@ body{height:100vh;height:100dvh;overflow:hidden}
   <h2>망치 광부의 금맥 찾기</h2>
   <p class="story">할아버지의 망치를 물려받은 광부 <b>돌이</b>가 되어, 바위를 깨며 깊이 10의 금맥까지 내려가 마을을 구하세요!</p>
   <div class="howGrid">
-   <div>✦ <b>약한 자리 치기</b><br>바위에서 반짝이는 곳을 누르세요. 스페이스바도 됩니다.</div>
-   <div>◎ <b>타이밍</b><br>점선 원이 약한 자리에 닿을 때 치면 <b>완벽!</b>, 아주 가까우면 <b>전설의 한 방!</b></div>
-   <div>🔥 <b>콤보 · 피버</b><br>연속으로 맞히면 콤보·피버가 쌓여요. 완벽 타격으로 <b>연쇄 균열</b>을 모으면 다음 타격이 크게 터져요!</div>
-   <div>🪙💎 <b>특수 자리 · 스킬</b><br>황금·수정·🧨다이너마이트·❤️회복 자리를 노리세요. 가끔 튀는 <b>보너스 금덩이</b>도 놓치지 마세요!</div>
-   <div>🔨 <b>주의</b><br>빗나가면 망치 내구도가 줄어요. 0이 되면 게임 오버!</div>
-   <div>🏆 <b>목표</b><br>바위를 깨면 돌이가 중앙으로 백플립하고 승리 춤을 춰요! 깊이 10의 거대한 바위를 깨면 승리!</div>
+   <div>👀 <b>1. 반짝이는 곳 보기</b><br>바위에서 빛나는 약한 자리를 찾으세요.</div>
+   <div>👆 <b>2. 지금! 일 때 톡</b><br>점선 원이 닿고 <b>지금!</b>이 뜨면 누르세요.</div>
+   <div>🔥 <b>3. 연속으로 맞히기</b><br>콤보·피버·연쇄 균열로 크게 깨세요.</div>
+   <div>🪙 <b>4. 금 모아 스킬 쓰기</b><br>깊이 10 금맥까지! 망치가 부서지면 끝나요.</div>
   </div>
   <div class="diffRow" role="group" aria-label="난이도">
    <button class="ghost" data-diff="easy">🌱 쉬움</button>
@@ -1436,7 +1446,7 @@ function placeWeak(){
  const w=$('weak');w.className=weakType==='normal'?'':weakType;
  const tag=$('weakTag');
  tag.textContent={golden:'🪙 황금 자리!',crystal:'💎 수정 자리!',hard:'◆ 단단한 자리!',dynamite:'🧨 다이너마이트!',heart:'❤️ 회복 자리!'}[weakType]||'';
- tag.style.display=tag.textContent?'block':'none';
+ tag.dataset.type=tag.textContent;tag.style.display=tag.textContent?'block':'none';
  tag.style.left=weak.x+'px';tag.style.top=weak.y+'px';
  ringR=95;w.style.left=weak.x+'px';w.style.top=weak.y+'px';
  try{w.animate([{scale:.35,opacity:.4},{scale:1,opacity:1}],{duration:220,easing:'cubic-bezier(.2,1.6,.4,1)'});}catch(e){}
@@ -1710,6 +1720,11 @@ function loop(t){
   r.style.width=r.style.height=(ringR*2)+'px';r.style.margin=(-ringR)+'px';
   r.style.left=weak.x+'px';r.style.top=weak.y+'px';
   r.classList.toggle('near',ringR<48);
+  const nowHit=playing&&!busy&&!paused&&ringR<48;
+  w.classList.toggle('now',nowHit);
+  const wt=$('weakTag');wt.classList.toggle('now',nowHit);
+  if(nowHit){wt.textContent='지금! 👆';wt.style.left=weak.x+'px';wt.style.top=weak.y+'px';}
+  else{wt.textContent=wt.dataset.type||'';wt.style.display=wt.dataset.type?'block':'none';}
   if(nugget.active){const left=nugget.ends-performance.now();
    $('bonusNugget').style.opacity=left<750?String(.45+.55*Math.abs(Math.sin(left/90))):'1';
    if(left<=0)hideBonusNugget();}
